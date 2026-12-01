@@ -1,0 +1,35 @@
+{
+ "__CLASS__": "Adzuna::API::Response::JobSearchResults",
+ "count": 2,
+ "mean": 98000,
+ "results": [
+  {
+   "__CLASS__": "Adzuna::API::Response::Job",
+   "id": "5129698749",
+   "title": " <strong>Data</strong> <strong>Analyst</strong> ",
+   "created": "2026-11-20T18:07:39Z",
+   "company": {"__CLASS__": "Adzuna::API::Response::Company", "display_name": "Acme Corp"},
+   "location": {"__CLASS__": "Adzuna::API::Response::Location", "area": ["US", "Texas", "Travis County", "Austin"], "display_name": "Austin, Travis County"},
+   "latitude": 30.2672,
+   "longitude": -97.7431,
+   "salary_min": 90000,
+   "salary_max": 110000,
+   "salary_is_predicted": "1",
+   "contract_time": "full_time",
+   "description": "Data Analyst needed to build dashboards and write SQL for the sales team ...",
+   "redirect_url": "https://www.adzuna.com/land/ad/5129698749?se=abc&utm_medium=api",
+   "category": {"__CLASS__": "Adzuna::API::Response::Category", "label": "IT Jobs", "tag": "it-jobs"}
+  },
+  {
+   "__CLASS__": "Adzuna::API::Response::Job",
+   "id": "5129698750",
+   "title": "Senior Data Analyst",
+   "created": "2026-11-21T10:00:00Z",
+   "company": {"__CLASS__": "Adzuna::API::Response::Company", "display_name": "Globex"},
+   "location": {"__CLASS__": "Adzuna::API::Response::Location", "area": ["US", "Texas", "Austin"], "display_name": "Austin, TX"},
+   "salary_is_predicted": "0",
+   "description": "Senior analyst owning reporting ...",
+   "redirect_url": "https://www.adzuna.com/land/ad/5129698750?se=def&utm_medium=api"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{"type": "news", "query": {"original": "\"Initech\""},
+ "results": [
+  {"type": "news_result", "title": "Initech opens a second <strong>Austin</strong> office", "url": "https://news.example.test/initech-austin",
+   "description": "Initech said it will hire 200 engineers for the new site.", "age": "2 hours ago", "page_age": "2026-11-30T14:25:02",
+   "meta_url": {"scheme": "https", "netloc": "news.example.test", "hostname": "news.example.test", "path": "› initech-austin"}},
+  {"type": "news_result", "title": "Markets wrap: stocks rise", "url": "https://news.example.test/markets",
+   "description": "A broad rally with no single company in focus.", "age": "5 hours ago", "page_age": "2026-11-30T11:00:00",
+   "meta_url": {"hostname": "news.example.test"}},
+  {"type": "news_result", "title": "Initech on LinkedIn", "url": "https://www.linkedin.com/posts/initech-1",
+   "description": "Initech shared a post.", "age": "1 day ago", "page_age": "2026-11-29T09:00:00", "meta_url": {"hostname": "www.linkedin.com"}},
+  {"type": "news_result", "title": "Initech earnings beat estimates", "url": "https://biz.example.test/initech-q3",
+   "description": "Quarterly revenue rose 12%.", "age": "1 day ago", "page_age": "2026-11-29T21:10:00", "meta_url": {"hostname": "biz.example.test"}},
+  {"type": "news_result", "title": "Initech opens a second Austin office", "url": "https://mirror.example.test/initech-austin-copy",
+   "description": "Initech said it will hire 200 engineers.", "age": "3 hours ago", "page_age": "2026-11-30T13:00:00", "meta_url": {"hostname": "mirror.example.test"}},
+  {"type": "news_result", "title": "Initech lawsuit update", "url": "javascript:alert(1)", "description": "x", "age": "now"},
+  "not a row"
+ ]}

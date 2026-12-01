@@ -1,0 +1,36 @@
+# Every scoring constant lives here (SPEC section 7). Edit and restart the app.
+
+rank_points:
+  top: 1000        # first item in a ranked list
+  step: 100        # each following item is worth this much less
+  floor: 100
+
+location:
+  points_per_mile: 1
+  remote_scores_as_top_area: true
+
+description:
+  # Raw embedding similarity is mapped linearly onto 0..1000 between these two values.
+  similarity_floor: 0.0
+  similarity_ceiling: 0.8
+  # Share of the description score that comes from weighted key-phrase overlap
+  # (only when key phrases exist).
+  phrase_share: 0.5
+
+income:
+  zero_at_fraction: 0.5    # score 0 at this fraction of the threshold
+  missing_score: 500
+  salary_basis: mid        # mid | max | min, when a posting gives a range
+
+weights:                   # total = weighted average of the five components
+  location: 1
+  company: 1
+  title: 1
+  description: 1
+  income: 1
+
+apply:
+  massage_threshold: 0.30  # share of the day's top score (SPEC section 8)
+
+geo:
+  country_codes: us        # limits place lookups; leave empty for worldwide

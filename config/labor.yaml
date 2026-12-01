@@ -1,0 +1,38 @@
+# Labor statistics on the Today page (SPEC section 10, step 2).
+# Source: the Bureau of Labor Statistics public API, Job Openings and Labor
+# Turnover Survey (JOLTS). Endpoint, series ids and reply shape were checked
+# against the live service on 2026-11-30. Figures are in thousands of people,
+# seasonally adjusted, for the whole United States.
+
+# No key is needed. With a free key (BLS_API_KEY in .env) the service allows
+# more requests per day: https://data.bls.gov/registrationEngine/
+api_url: https://api.bls.gov/publicAPI/v1/timeseries/data/
+api_url_with_key: https://api.bls.gov/publicAPI/v2/timeseries/data/
+
+check_every_days: 7        # recheck on the first boot on or after each mark
+months_of_history: 12      # months kept before the latest one, for the trend
+
+# The survey reports by industry, not by job title. A series id is
+# JTS + code + 000000000 + HIL (hires) or TSL (separations).
+industries:
+  - {code: "000000", name: "All industries (total nonfarm)"}
+  - {code: "100000", name: "Total private"}
+  - {code: "110099", name: "Mining and logging"}
+  - {code: "230000", name: "Construction"}
+  - {code: "300000", name: "Manufacturing"}
+  - {code: "320000", name: "Durable goods manufacturing"}
+  - {code: "340000", name: "Nondurable goods manufacturing"}
+  - {code: "420000", name: "Wholesale trade"}
+  - {code: "440000", name: "Retail trade"}
+  - {code: "480099", name: "Transportation, warehousing, and utilities"}
+  - {code: "510000", name: "Information (software, media, telecom, data)"}
+  - {code: "520000", name: "Finance and insurance"}
+  - {code: "530000", name: "Real estate and rental and leasing"}
+  - {code: "540099", name: "Professional and business services (engineering, consulting, tech services)"}
+  - {code: "610000", name: "Private educational services"}
+  - {code: "620000", name: "Health care and social assistance"}
+  - {code: "710000", name: "Arts, entertainment, and recreation"}
+  - {code: "720000", name: "Accommodation and food services"}
+  - {code: "810000", name: "Other services"}
+  - {code: "910000", name: "Federal government"}
+  - {code: "920000", name: "State and local government"}

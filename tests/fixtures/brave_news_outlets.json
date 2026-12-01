@@ -1,0 +1,13 @@
+{"type": "news", "query": {"original": "\"Initech\" (site:wsj.com OR site:npr.org OR site:apnews.com)"},
+ "results": [
+  {"type": "news_result", "title": "Initech to buy rival in $2 billion deal", "url": "https://apnews.com/article/initech-deal",
+   "description": "Initech said Monday it will acquire a rival.", "age": "1 hour ago", "page_age": "2026-11-30T15:00:00", "meta_url": {"hostname": "apnews.com"}},
+  {"type": "news_result", "title": "Initech shares jump on deal news", "url": "https://apnews.com/article/initech-shares",
+   "description": "Initech stock rose 8%.", "age": "2 hours ago", "page_age": "2026-11-30T14:00:00", "meta_url": {"hostname": "apnews.com"}},
+  {"type": "news_result", "title": "Initech Bets Big on Reporting Software", "url": "https://www.wsj.com/tech/initech-bets-big",
+   "description": "Subscriber-only summary text that must not be kept.", "age": "3 hours ago", "page_age": "2026-11-30T13:00:00", "meta_url": {"hostname": "www.wsj.com"}},
+  {"type": "news_result", "title": "What the Initech deal means for workers", "url": "https://www.ms.now/news/initech-workers",
+   "description": "Initech employees react.", "age": "5 hours ago", "page_age": "2026-11-30T11:00:00", "meta_url": {"hostname": "www.ms.now"}},
+  {"type": "news_result", "title": "Initech fan blog post", "url": "https://blog.example.test/initech",
+   "description": "Initech is great.", "age": "1 hour ago", "page_age": "2026-11-30T15:30:00", "meta_url": {"hostname": "blog.example.test"}}
+ ]}

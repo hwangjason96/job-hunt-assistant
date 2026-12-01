@@ -1,0 +1,127 @@
+# How the app decides whether you qualify for a posting. Edit and restart the app.
+#
+# Three things are read from your master resume and from every posting:
+# education level, years of experience, and skills. Each gets a match from 0 to 1,
+# the three are combined with the weights below, and a posting at or above
+# qualify_at goes under "Jobs you qualify for"; the rest go under
+# "Jobs asking for more than you have".
+
+weights:                 # education counts for more than years of experience
+  education: 0.45
+  skills: 0.30
+  experience: 0.25
+qualify_at: 0.80
+
+education:
+  # A degree you are still working on counts as earned (you apply as a new graduate).
+  count_degree_in_progress: true
+
+experience:
+  # Only roles whose title is at least this similar to one of your preferred job
+  # titles count toward your years (0 = unrelated, 1 = identical).
+  relevant_title_similarity: 0.5
+  # A posting asking for up to this many years is fine for a new graduate.
+  new_grad_grace_years: 1
+  # Each year asked beyond what you have (plus the grace) lowers the match;
+  # at this many years over, it reaches 0.
+  gap_zero_at_years: 2
+  # Years implied by a word in the job title when the text states fewer.
+  title_years: {senior: 5, sr: 5, staff: 8, principal: 10, lead: 5, manager: 5,
+                director: 10, dir: 10, architect: 8, head: 8, vp: 8, vice president: 8,
+                chief: 10, ii: 2, iii: 4, iv: 6}
+  # Words in a job title that mean no experience is needed.
+  new_grad_titles: [new grad, new graduate, recent grad, recent graduate, entry level,
+                    entry-level, university grad, early career, junior, intern, internship]
+
+# A posting must name at least this many skills before a missing one counts
+# against you: one or two names are usually the job's subject, not a checklist.
+min_skills_to_judge: 3
+
+# Skills looked for in postings and in your resume. "Name: [other spellings]".
+# A single word written with a capital (Python, REST, Go) must appear with
+# exactly those capitals; lower-case words and phrases match in any case.
+# Skills listed on your resume are always looked for too, even if not here.
+skills:
+  C: []
+  C++: [cpp]
+  C#: [csharp, .NET, dotnet]
+  Java: []
+  Python: []
+  JavaScript: [Javascript, ECMAScript]
+  TypeScript: []
+  Go: [Golang]
+  Rust: []
+  Swift: []
+  Kotlin: []
+  Ruby: []
+  PHP: []
+  Scala: []
+  R: []
+  MATLAB: [Simulink]
+  SQL: [MySQL, PostgreSQL, Postgres, SQLite, T-SQL]
+  NoSQL: [MongoDB, Cassandra, DynamoDB, Redis]
+  Assembly: [assembly language, assembler, MIPS, HLA, x86 assembly, ARM assembly]
+  Bash: [shell scripting, shell scripts, zsh]
+  HTML/CSS: [HTML, CSS, HTML5, CSS3]
+  React: [React.js, ReactJS]
+  Node.js: [NodeJS]
+  Angular: []
+  Vue: [Vue.js]
+  Django: []
+  Flask: []
+  Spring Boot: [Spring Framework]
+  REST APIs: [REST, RESTful, REST API]
+  GraphQL: []
+  gRPC: []
+  Git: [git, GitHub, GitLab, version control, source control]
+  Linux: [Unix, UNIX, Ubuntu]
+  Embedded Linux: [Yocto, Buildroot]
+  RTOS: [FreeRTOS, Zephyr, VxWorks, QNX, ThreadX, real-time operating system, real-time operating systems]
+  Embedded systems: [embedded software, embedded development, embedded C, embedded, firmware, bare metal, bare-metal]
+  Microcontrollers: [microcontroller, MCU, MCUs, STM32, AVR, PIC, ESP32, Arduino, ARM Cortex, Cortex-M]
+  Raspberry Pi: []
+  Device drivers: [device driver, kernel drivers, driver development, kernel development, Linux kernel]
+  Communication protocols: [I2C, SPI, UART, CAN bus, CAN, USB, Ethernet, Modbus, BLE, Bluetooth, RS-232, RS-485]
+  Networking: [TCP/IP, TCP, UDP, socket programming, network protocols]
+  Debugging tools: [JTAG, GDB, oscilloscope, oscilloscopes, logic analyzer, logic analyzers, debuggers]
+  Lab equipment: [multimeter, multimeters, function generator, signal generator, spectrum analyzer, breadboard, breadboarding]
+  Circuit analysis: [circuit design, circuit, schematics, schematic capture, circuit simulation, SPICE, LTspice]
+  PCB design: [Altium, KiCad, OrCAD, Eagle]
+  FPGA: [Verilog, VHDL, SystemVerilog, HDL, RTL]
+  Computer architecture: [computer organization, computer systems]
+  Operating systems: [OS internals, operating system]
+  Data structures: [algorithms, data structures and algorithms]
+  Object-oriented programming: [OOP, object oriented, object-oriented]
+  Multithreading: [concurrency, concurrent programming, multi-threaded, multithreaded, parallel programming]
+  Software testing: [unit testing, unit tests, integration testing, test automation, automated testing, pytest, JUnit, GoogleTest, gtest, TDD]
+  CI/CD: [Jenkins, GitHub Actions, GitLab CI, continuous integration, continuous delivery, CircleCI]
+  Docker: [containerization]
+  Kubernetes: [K8s, k8s]
+  AWS: [Amazon Web Services, EC2, S3, Lambda]
+  Azure: []
+  Google Cloud: [GCP]
+  Terraform: [infrastructure as code]
+  Build systems: [CMake, Makefile, Makefiles, Bazel, Gradle, Maven]
+  Agile: [Scrum, Kanban]
+  Jira: [JIRA]
+  Machine learning: [ML, deep learning, neural networks, PyTorch, TensorFlow, scikit-learn, Keras]
+  Artificial intelligence: [AI, LLM, LLMs, generative AI]
+  Computer vision: [OpenCV, image processing]
+  Data analysis: [data analytics, pandas, NumPy, data cleanup]
+  Excel: [Microsoft Excel, spreadsheets]
+  Tableau: [Power BI]
+  Statistics: [statistical analysis, probability]
+  Signal processing: [DSP, digital signal processing]
+  Control systems: [control theory, PID]
+  Robotics: [ROS, ROS2]
+  CAD: [SolidWorks, AutoCAD]
+  Systems integration: [system integration, software integration, integration testing]
+  Requirements management: [requirements analysis, DOORS, systems engineering]
+  Functional safety: [ISO 26262, MISRA, DO-178C, DO-178, AUTOSAR]
+  Cybersecurity: [information security, cryptography, secure coding]
+  Distributed systems: [microservices, scalable systems]
+  Kafka: [RabbitMQ, message queues]
+  Spark: [Hadoop, big data]
+  Quantitative finance: [quantitative trading, options pricing, trading systems, market data, low latency, low-latency, HFT]
+  Technical writing: [technical documentation]
+  Security clearance: [TS/SCI, Secret clearance]

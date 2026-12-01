@@ -1,0 +1,19 @@
+{
+ "search_metadata": {"status": "Success"},
+ "search_parameters": {"engine": "google_jobs", "q": "Data Analyst Austin"},
+ "jobs_results": [
+  {"title": "Data Analyst", "company_name": "Initech", "location": "Austin, TX", "via": "Initech Careers",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Data+Analyst#htivrt=jobs&htidocid=abc",
+   "description": "Initech is hiring a Data Analyst to build SQL reports and dashboards for the finance team.\n\nRequirements: 2 years of SQL.",
+   "detected_extensions": {"posted_at": "3 days ago", "schedule_type": "Full-time", "salary": "$90K-$110K a year"},
+   "apply_options": [
+    {"title": "LinkedIn", "link": "https://www.linkedin.com/jobs/view/123"},
+    {"title": "Initech Careers", "link": "https://www.initech.test/careers/data-analyst"}]},
+  {"title": "Senior Data Analyst", "company_name": "Globex", "location": "Anywhere", "via": "Indeed",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Data+Analyst#htivrt=jobs&htidocid=def",
+   "description": "Globex needs a senior analyst.",
+   "apply_options": [{"title": "Indeed", "link": "https://www.indeed.com/viewjob?jk=1"}]},
+  {"company_name": "No Title Inc"},
+  "not a row"
+ ]
+}

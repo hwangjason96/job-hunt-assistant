@@ -1,0 +1,41 @@
+# People worth cold-contacting (SPEC section 10). Edit and restart the app.
+
+enabled: true
+
+# Each press of "Search people" looks at a few target companies: those never
+# looked at first, highest ranked first, then the ones looked at longest ago.
+# Reading a team page and a personal site each take one LLM request, so on a
+# local model these limits decide how long a search takes.
+max_companies_per_run: 3
+max_people_per_company: 3
+recheck_company_after_days: 14   # a team page read this recently is not fetched again
+
+# Keep a person only if their title is at least this similar to one of your
+# preferred titles (0 = unrelated, 1 = identical).
+min_title_similarity: 0.5
+
+# Tried in order on the company's own site before falling back to web search.
+team_paths: [/team, /about, /people, /about-us]
+
+github_api: https://api.github.com
+
+# Never treated as someone's personal site.
+not_personal_sites: [twitter.com, x.com, facebook.com, instagram.com, youtube.com,
+                     tiktok.com, medium.com, crunchbase.com, zoominfo.com, rocketreach.co,
+                     signalhire.com, apollo.io, theorg.com, glassdoor.com, wikipedia.org,
+                     bloomberg.com, github.com, gitlab.com, stackoverflow.com, reddit.com,
+                     greenhouse.io, lever.co, ashbyhq.com]
+
+draft:
+  max_words: 130
+
+# "Find a friend": people whose background is like yours, found through
+# GitHub's own people search using your schools, skills and target titles.
+# It uses no LLM and no web search. Without a GitHub token GitHub allows about
+# 60 profile reads an hour, so keep max_profiles modest.
+friends:
+  max_queries: 6
+  results_per_query: 8
+  max_profiles: 30
+  search_gap_seconds: 6.5      # GitHub answers about ten searches a minute without a token
+  min_title_similarity: 0.6    # a profile "has the job you want" at or above this

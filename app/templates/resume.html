@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ r.contact.name or "Resume" }}</title>
+<style>
+{# Styled after the LaTeX page (resume_preamble.tex): this is what the editor shows. #}
+{% if fonts_url %}
+@font-face { font-family: "LM Sans"; src: url("{{ fonts_url }}/lmsans10-regular.otf"); }
+@font-face { font-family: "LM Sans"; font-weight: bold; src: url("{{ fonts_url }}/lmsans10-bold.otf"); }
+@font-face { font-family: "LM Sans"; font-style: italic; src: url("{{ fonts_url }}/lmsans10-oblique.otf"); }
+@font-face { font-family: "LM Sans"; font-weight: bold; font-style: italic; src: url("{{ fonts_url }}/lmsans10-boldoblique.otf"); }
+{% endif %}
+@page { size: {{ page.size }}; margin: {{ page.margin }}; }
+* { box-sizing: border-box; }
+html { font-family: "LM Sans", "Latin Modern Sans", "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+       font-size: {{ page.font_size }}; line-height: 1.17; color: #000; }
+body { margin: 0; }
+h1 { font-size: 1.73em; margin: 0; text-align: center; }
+.contact { text-align: center; margin: 3px 0 0; font-size: .9em; }
+.bar { padding: 0 .45em; }
+h2 { font-size: 1.2em; margin: 12px 0 7px; padding-bottom: 6px; border-bottom: .5pt solid #000; break-after: avoid; }
+.role { margin: 3px 0 0; }
+.head { break-after: avoid; break-inside: avoid; }
+.line { overflow: hidden; }
+.line .r { float: right; padding-left: 12px; }
+.title { font-weight: bold; }
+.tech { font-weight: bold; font-style: italic; }
+.aside { font-size: .9em; }
+.sub { font-style: italic; }
+ul { margin: 0; padding-left: 1.15em; list-style: square; }
+li { margin: 0; break-inside: avoid; }
+li::marker { font-size: .75em; }
+p { margin: 0; }
+.k { font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>{{ r.contact.name }}</h1>
+{% if r.contact_line %}<p class="contact">{% for x in r.contact_line %}{{ x }}{% if not loop.last %}<span class="bar">|</span>{% endif %}{% endfor %}</p>{% endif %}
+{% for sec in r.section_order %}
+{% if sec == "experience" and r.experience %}
+<h2 data-section="experience">Experience</h2>
+{% for e in r.experience %}
+<div class="role" data-source-id="{{ e.source_id }}">
+  <div class="head">
+    <div class="line"><span class="r">{{ e.dates }}</span><span class="title">{{ e.title }}</span></div>
+    {% if e.employer or e.location %}<div class="line sub"><span class="r">{{ e.location }}</span><span>{{ e.employer }}</span></div>{% endif %}
+  </div>
+  {% if e.bullets %}<ul>
+  {% for b in e.bullets %}<li data-source-id="{{ b.source_id }}">{{ b.text }}</li>
+  {% endfor %}</ul>{% endif %}
+</div>
+{% endfor %}
+{% elif sec == "skills" and r.skills %}
+<h2 data-section="skills">Skills</h2>
+{% for label, items in r.skills %}<p><span class="k">{{ label }}:</span> {% for s in items %}<span data-source-id="{{ s.source_id }}">{{ s.text }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+{% endfor %}
+{% elif sec == "education" and r.education %}
+<h2 data-section="education">Education</h2>
+{% for e in r.education %}
+<div class="role" data-source-id="{{ e.source_id }}">
+  <div class="head">
+    <div class="line"><span class="r">{{ e.location }}</span><span class="title">{{ e.headline }}</span></div>
+    {% if e.study or e.gpa_line or e.dates %}<div class="line sub"><span class="r">{{ e.dates }}</span><span>{{ e.study }}{% if e.study and e.gpa_line %}<span class="bar">|</span>{% endif %}{{ e.gpa_line }}</span></div>{% endif %}
+  </div>
+  {% if e.coursework or e.details %}<ul>
+  {% if e.coursework %}<li><span class="k">Coursework:</span> {% for c in e.coursework %}<span data-source-id="{{ c.source_id }}">{{ c.text }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</li>{% endif %}
+  {% if e.details %}<li>{{ e.details }}</li>{% endif %}
+  </ul>{% endif %}
+</div>
+{% endfor %}
+{% elif sec == "projects" and r.projects %}
+<h2 data-section="projects">Projects</h2>
+{% for p in r.projects %}
+<div class="role" data-source-id="{{ p.source_id }}">
+  <div class="head"><div class="line"><span class="r aside">{{ p.aside }}</span><span class="title">{{ p.name }}</span>{% if p.tech %}<span class="bar">|</span><span class="tech">{{ p.tech }}</span>{% endif %}</div></div>
+  {% if p.bullets %}<ul>
+  {% for b in p.bullets %}<li data-source-id="{{ b.source_id }}">{{ b.text }}</li>
+  {% endfor %}</ul>{% endif %}
+</div>
+{% endfor %}
+{% elif sec == "activities" and r.activities %}
+<h2 data-section="activities">Leadership &amp; Activities</h2>
+<ul>
+{% for a in r.activities %}<li data-source-id="{{ a.source_id }}">{{ a.text }}</li>
+{% endfor %}</ul>
+{% elif sec == "certifications" and r.certifications %}
+<h2 data-section="certifications">Certifications</h2>
+{% for c in r.certifications %}<p class="line" data-source-id="{{ c.source_id }}"><span class="r">{{ c.date }}</span><span class="k">{{ c.name }}</span>{% if c.issuer %}, {{ c.issuer }}{% endif %}</p>
+{% endfor %}
+{% endif %}
+{% endfor %}
+</body>
+</html>

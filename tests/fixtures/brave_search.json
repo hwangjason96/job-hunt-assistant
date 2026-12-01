@@ -1,0 +1,12 @@
+{
+ "type": "search",
+ "query": {"original": "\"Initech\" careers jobs"},
+ "web": {
+  "type": "search",
+  "results": [
+   {"title": "Careers at Initech", "url": "https://www.initech.test/careers", "description": "Join <strong>Initech</strong>. See open roles.", "extra_snippets": ["We are hiring analysts."]},
+   {"title": "Initech | LinkedIn", "url": "https://www.linkedin.com/company/initech", "description": "Initech on LinkedIn"},
+   {"title": "Initech jobs", "url": "https://jobs.lever.co/initech", "description": "Open positions at Initech"}
+  ]
+ }
+}

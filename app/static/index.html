@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Hunt Assistant</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="layout">
+  <main id="main" tabindex="-1"></main>
+  <aside id="side" aria-label="Navigation">
+    <div class="brand">Job Hunt<br>Assistant</div>
+    <nav id="nav">
+      <button data-view="today"><span class="ico">☀</span><span class="lbl">Today</span></button>
+      <button data-view="jobs"><span class="ico">▣</span><span class="lbl">Jobs</span></button>
+      <button data-view="people"><span class="ico">☺</span><span class="lbl">People</span></button>
+      <button data-view="specs"><span class="ico">✎</span><span class="lbl">Specs</span></button>
+    </nav>
+    <div id="tabs" aria-label="Recently opened pages"></div>
+    <div class="side-bottom">
+      <button id="hired-btn" class="hired"><span class="ico">🎉</span><span class="lbl">I got the job!</span></button>
+      <button id="quit-btn" class="quit"><span class="ico">⏻</span><span class="lbl">Quit</span></button>
+    </div>
+  </aside>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/static/vendor/confetti.browser.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

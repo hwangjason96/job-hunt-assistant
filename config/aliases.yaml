@@ -1,0 +1,22 @@
+# Other names a target company posts jobs under. Edit and restart the app.
+#
+# You only need an entry when the posting name does NOT contain the name on
+# your target list. "Samsung" already matches "Samsung Electronics America",
+# and "Chase" already matches "JPMorgan Chase & Co.", because the words of the
+# target appear in the posting name. "Alphabet" never appears in "Google", so
+# it needs a line here.
+#
+# Left side: the name as you wrote it in your target list (case does not matter).
+# Right side: other names to treat as the same company.
+
+aliases:
+  Alphabet: [Google, YouTube, Waymo, DeepMind, Verily]
+  Google: [Alphabet]
+  Chase: [JPMorganChase, JP Morgan, J.P. Morgan, JPMC]
+  JPMorgan: [JPMorganChase, JP Morgan, J.P. Morgan, Chase]
+  Bank Of America: [BofA, Merrill Lynch, Merrill]
+  NASA: [Jet Propulsion Laboratory, National Aeronautics and Space Administration]
+  Meta: [Facebook, Instagram, WhatsApp]
+  Amazon: [AWS, Amazon Web Services]
+  Microsoft: [GitHub]
+  LG: [LGE]

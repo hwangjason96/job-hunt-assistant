@@ -1,0 +1,1 @@
+A private, local-first job-search assistant. It finds openings, scores them against your preferences, and writes a tailored resume for each job you pick, using an AI model that never invents experience. It also finds people to contact and drafts messages for you to send. Your data stays on your computer, and the AI can run privately through Ollama.

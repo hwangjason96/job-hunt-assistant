@@ -1,0 +1,39 @@
+# Resume tailoring constants (SPEC section 8). Edit and restart the app.
+# The 30% rule itself lives in scoring.yaml (apply.massage_threshold).
+
+relevance:
+  min: 4                   # the LLM rates each resume item 0-10 for the job; lower ones are left out
+  min_bullets: 8           # ...unless fewer than this many bullets would remain
+  max_bullets_per_role: 5
+  min_skills: 6            # always show at least this many skills
+  min_courses: 4           # ...and this many courses, when the resume lists them
+  max_courses_per_school: 6
+  min_activities: 2
+
+layout:
+  # With fewer years than this in your target field (Edit specs, Qualifications)
+  # the resume leads with education and projects, in the fixed order below.
+  new_grad_max_years: 2
+  new_grad_order: [education, projects, skills, experience, activities, certifications]
+  # Otherwise sections start in this order and are then sorted by relevance to the job.
+  order: [experience, projects, skills, education, activities, certifications]
+
+prompt:
+  description_chars: 6000  # how much of the posting the LLM reads
+
+# Edit memory: wording you chose in the resume editor, passed to the LLM as
+# preferred wording the next time a resume is tailored.
+memory:
+  per_item: 2              # your latest wordings of the same line that the LLM is shown
+  recent: 5                # plus this many of your most recent edits overall, for style
+  alternatives: 3          # how many rewordings "Suggest alternatives" asks for
+
+page:
+  # What writes the PDF. auto: LaTeX when it is installed (the look is in
+  # app/templates/resume_preamble.tex), otherwise the HTML template.
+  engine: auto             # auto | latex | html
+  size: Letter             # Letter | A4
+  margin: 0.55in
+  latex_font_size: 10pt    # 10pt | 11pt | 12pt (LaTeX)
+  font_size: 10pt          # the HTML page: the editor's preview, and PDFs without LaTeX
+  max_pages: 1             # a tailored resume is trimmed, least relevant first, to fit

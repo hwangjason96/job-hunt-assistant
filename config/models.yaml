@@ -1,0 +1,67 @@
+# Local models offered on the "Choose your LLM" screen (SPEC 4.3).
+# Every tag below was checked against Ollama's registry on 2026-11-30.
+# Add or remove entries freely; the app never hard-codes a model.
+# List best-first: "recommended" is the first entry this machine has memory
+# for, "smaller and faster" is the next one after it.
+
+ollama_url: http://localhost:11434
+
+test:
+  slow_seconds: 30     # a passing test slower than this gets a warning
+
+embedding_model: sentence-transformers/all-MiniLM-L6-v2
+
+models:
+  - name: Gemma 3 27B
+    tag: gemma3:27b
+    min_memory_gb: 32
+    download_gb: 17.4
+    quality: Best
+  - name: Gemma 3 12B
+    tag: gemma3:12b
+    min_memory_gb: 16
+    download_gb: 8.2
+    quality: Good
+  - name: Gemma 3 4B
+    tag: gemma3:4b
+    min_memory_gb: 8
+    download_gb: 3.3
+    quality: Fair (weaker resume rewording)
+  - name: Llama 3.2 3B
+    tag: llama3.2:3b
+    min_memory_gb: 6
+    download_gb: 2.0
+    quality: Basic (weak resume rewording)
+  - name: Gemma 3 1B
+    tag: gemma3:1b
+    min_memory_gb: 4
+    download_gb: 0.8
+    quality: Minimal (may fail the JSON test)
+
+# Hosted services offered under "Hosted, preset". The user only pastes a key.
+# model is the default; models are suggestions. The screen can also ask the
+# service for its current list ("Load the model list"), so a name that goes out
+# of date here never blocks anyone. Claude's ids were current on 2026-11-30.
+# OpenAI and Gemini have no default on purpose: their lists are loaded live.
+hosted:
+  - key: claude
+    name: Claude (Anthropic)
+    adapter: anthropic
+    base_url: https://api.anthropic.com
+    model: claude-sonnet-5-5
+    models: [claude-sonnet-5-5, claude-opus-5-5, claude-haiku-5-5]
+    key_url: https://console.anthropic.com/settings/keys
+  - key: openai
+    name: OpenAI
+    adapter: openai_compat
+    base_url: https://api.openai.com/v1
+    model: ""
+    models: []
+    key_url: https://platform.openai.com/api-keys
+  - key: gemini
+    name: Gemini (Google)
+    adapter: openai_compat
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    model: ""
+    models: []
+    key_url: https://aistudio.google.com/apikey

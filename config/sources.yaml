@@ -1,0 +1,107 @@
+# Where job openings come from (SPEC section 6). Edit and restart the app.
+
+search_provider: brave        # brave | serper | serpapi  (only brave is built)
+
+adzuna:
+  country: us
+  results_per_page: 20
+  max_titles: 3               # search this many of your top preferred titles
+  max_areas: 3                # ...in this many of your top preferred areas
+  # Adzuna sends only the first 500 characters of a posting, which usually stops
+  # before the requirements. The search reads the full page for the best N
+  # openings that still hold only that opening (about one page per second).
+  full_text_top_n: 60
+
+# Google's jobs panel through SerpAPI. Runs only when SERPAPI_KEY is saved;
+# each query below uses one of the account's SerpAPI searches.
+google_jobs:
+  max_titles: 2
+  max_areas: 2
+
+company_feeds:
+  guess_board_name: true      # try the company name directly on Greenhouse, Lever, Ashby
+  min_title_similarity: 0.6   # keep feed jobs at least this similar to a preferred title
+  max_jobs_per_company: 40
+  redetect_after_days: 7      # look again for a careers page that was not found
+
+fallback_search:
+  max_titles: 2
+  results_per_query: 5
+  # A search hit is kept only if the job title it shows is at least this similar
+  # to one of your preferred titles, and its text is at least this similar to
+  # your example job descriptions (0 = unrelated, 1 = identical).
+  min_title_similarity: 0.6
+  min_description_similarity: 0.35
+  # Sites that list many jobs per page; a hit there is never one posting.
+  skip_domains: [glassdoor.com, levels.fyi, ziprecruiter.com, simplyhired.com,
+                 monster.com, careerbuilder.com, salary.com, payscale.com, wikipedia.org]
+
+# News on the Today page: your target companies, then OPT, CPT and immigration.
+# Fetched once a day at most, through the search provider's news search.
+# No LLM is used, and articles are never opened: only headlines are kept.
+news:
+  max_companies: 8            # your highest-ranked target companies
+  per_company: 3              # headlines kept for each company
+  per_topic: 5                # headlines kept for each topic below
+  freshness: pw               # pd = past day, pw = past week, pm = past month
+
+  # Outlets tried first for every section. headline_only keeps no summary.
+  # MSNBC was renamed MS NOW in late 2025 and moved to ms.now (checked 2026-11-30).
+  outlets:
+    # The search provider carries no Wall Street Journal stories (checked
+    # 2026-11-30), so its headlines are read from the Journal's own public
+    # headline feeds instead. Only the headline and link are kept.
+    - name: The Wall Street Journal
+      domains: [wsj.com]
+      headline_only: true
+      feeds:
+        - https://feeds.content.dowjones.io/public/rss/RSSWSJD            # technology
+        - https://feeds.content.dowjones.io/public/rss/WSJcomUSBusiness   # business
+        - https://feeds.content.dowjones.io/public/rss/RSSMarketsMain     # markets
+        - https://feeds.content.dowjones.io/public/rss/RSSUSnews          # U.S. news
+        - https://feeds.content.dowjones.io/public/rss/RSSWorldNews       # world news
+    - {name: NPR, domains: [npr.org]}
+    - {name: Associated Press, domains: [apnews.com]}
+    - {name: CNN, domains: [cnn.com]}
+    - {name: Fox, domains: [foxnews.com, foxbusiness.com]}
+    - {name: MSNBC (MS NOW), domains: [ms.now, msnbc.com]}
+  # When those outlets have fewer headlines than wanted, fill up from any other
+  # source. This costs one more search for that company or topic.
+  other_sources_when_short: true
+
+  # A headline is kept for a topic if it has one of the "strong" phrases, or one
+  # of the "weak" words together with one of the "context" words. A weak word
+  # written in capitals must appear in capitals: OPT, not "opt out".
+  topics:
+    - name: OPT (Optional Practical Training)
+      query: '"Optional Practical Training" OR "STEM OPT" OR OPT F-1 visa students'
+      freshness: pm
+      strong: [optional practical training, stem opt, opt extension, opt program]
+      weak: [OPT]
+      context: [visa, visas, f-1, f1, student, students, uscis, international, immigration, h-1b, graduates]
+    - name: CPT (Curricular Practical Training)
+      query: '"Curricular Practical Training" OR CPT F-1 visa students'
+      freshness: pm
+      strong: [curricular practical training, day 1 cpt, day one cpt]
+      weak: [CPT]
+      context: [visa, visas, f-1, f1, student, students, uscis, international, immigration, sevp, sevis]
+    - name: Immigration
+      query: 'immigration visa'
+      freshness: pw
+      strong: [immigration, immigrant, immigrants, visa, visas, h-1b, uscis, green card, green cards,
+               deportation, deportations, asylum, naturalization, citizenship]
+
+# Careers pages set by hand, for companies whose name the web search gets
+# wrong. Left side: the name as written in your target list. Right side: the
+# address of its careers page, or "skip" to never look for one. A skipped
+# company still gets openings from Adzuna and its aliases (config/aliases.yaml).
+careers_pages:
+  # A search for "Alphabet" finds alphabet.com, an unrelated car-leasing
+  # company. Google's own careers site is on google.com, which this app never reads.
+  Alphabet: skip
+
+# Never fetched, whatever a search returns (SPEC section 2).
+blocked_domains: [linkedin.com, indeed.com, joinhandshake.com, google.com]
+
+cache:
+  feed_minutes: 30            # reuse a feed or search answer fetched this recently

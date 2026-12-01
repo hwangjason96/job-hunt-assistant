@@ -1,0 +1,46 @@
+% The look of every resume the app writes. Edit freely: the app fills in the
+% body using only the commands defined here (\resname, \rescontact,
+% \ressection, \entry, \subentry and the bullets list).
+% PAPER, MARGIN and FONTSIZE are filled in from config/tailoring.yaml.
+\documentclass[FONTSIZE,PAPER]{article}
+\usepackage[margin=MARGIN]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}          % its default family is Latin Modern
+\fi
+\renewcommand{\familydefault}{\sfdefault}   % Latin Modern Sans throughout
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\raggedbottom
+\raggedright                     % lines are not stretched to the margin...
+\hyphenpenalty=10000 \exhyphenpenalty=10000   % ...and words are never split
+\linespread{0.96}
+
+% Name, then one centered line of contact details.
+\newcommand{\resname}[1]{{\centering\LARGE\bfseries #1\par}\vspace{3pt}}
+\newcommand{\rescontact}[1]{{\centering\small #1\par}\vspace{7pt}}
+\newcommand{\sep}{\hspace{0.45em}\textbar\hspace{0.45em}}
+
+% A section heading: large bold text with a rule under it.
+\newcommand{\ressection}[1]{\par\vspace{8pt}\pagebreak[2]%
+  {\large\bfseries #1}\par\nopagebreak\vspace{5pt}\hrule height 0.5pt\nopagebreak\vspace{6pt}}
+
+% \entry{bold left}{right}       the first line of a role, school or project
+% \subentry{italic left}{italic right}   the line under it
+\newcommand{\entry}[2]{\par\vspace{2.5pt}\textbf{#1}\hfill\mbox{#2}\par\nopagebreak}
+\newcommand{\subentry}[2]{\textit{#1}\hfill\mbox{\textit{#2}}\par\nopagebreak}
+\newcommand{\tech}[1]{\sep\textbf{\textit{#1}}}
+\newcommand{\aside}[1]{{\small #1}}
+
+% Small square bullets, set tight.
+\newenvironment{bullets}{\begin{list}{\raisebox{0.32ex}{\rule{0.3em}{0.3em}}}{%
+  \setlength{\leftmargin}{1.15em}\setlength{\labelwidth}{0.55em}\setlength{\labelsep}{0.6em}%
+  \setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}}%
+  {\end{list}}
+\newcommand{\lead}[1]{\textbf{#1}}
