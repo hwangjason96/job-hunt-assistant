@@ -952,7 +952,7 @@ async function viewPeople(tab = 'new') {
     h('h1', {}, 'People'),
     h('div', { class: 'tabs' }, [['new', 'New'], ['all', 'Everyone found']].map(([k, t]) => h('button', { class: k === tab ? 'active' : '', onclick: () => show('people', k) }, t))),
     healthBanner(() => viewPeople(tab)),
-    searchRow(progress, [['people', 'Search people'], ['friends', 'Find a friend']], 'Search people reads team pages with the LLM. Find a friend uses GitHub only and never loads the LLM.'),
+    searchRow(progress, [['people', 'Search people'], ['friends', 'Find a friend']], 'Search people reads team pages with the LLM. Find a friend searches GitHub (and the web, with a search key) for people from your school or schools near your areas, and uses the LLM only to read their personal sites.'),
     progress, contactSlot, friendSlot);
   loadFriends();
   await loadPeople();

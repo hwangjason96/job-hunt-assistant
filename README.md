@@ -37,7 +37,7 @@ Everything is stored locally in one SQLite database and a folder of generated re
 | **Today** | The home page. It shows hires in your industry from the Bureau of Labor Statistics (latest published month, change, 12-month trend), news about your target companies, and OPT, CPT and immigration news. Nothing is searched automatically when the app starts. |
 | **Jobs** | Press **Search jobs** to find new openings from Adzuna, Google's jobs panel (through SerpAPI, optional) and your target companies' own careers feeds (Greenhouse, Lever, Ashby). Each opening is scored from 0 to 1000 with a visible breakdown and sorted into "Jobs you qualify for" or "Jobs asking for more than you have". Each one gets **Apply**, **Unsure** or **Discard**. |
 | **Resumes** | **Apply** gives you a resume for that opening. Strong matches get a freshly tailored resume that you can edit line by line in the browser. Weaker matches reuse the closest resume you already have. Every resume is saved in the resume library. |
-| **People** | **Search people** looks for people at your target companies who hold the job you want, using team pages, GitHub and personal sites. It keeps a person only when a second page confirms them, and drafts a short message when it finds a contact method. **Find a friend** looks for people on GitHub whose background is like yours. |
+| **People** | **Search people** looks for people at your target companies who hold the job you want, using team pages, GitHub and personal sites. It keeps a person only when a second page confirms them, and drafts a short message when it finds a contact method. **Find a friend** looks for people whose background is like yours (your school or schools near your areas, your skills, your field) on GitHub and, with a search key, on the web. |
 | **Specs** | Edit your preferences, example job descriptions, master resume, example resumes, qualifications, labor industry and settings at any time. Saving a change rescores every stored job. |
 | **I got the job!** | A confetti button. You can then mark which opening it was. |
 
@@ -61,6 +61,34 @@ These shape the whole design (see SPEC section 2):
   - **Pango**, which the HTML-to-PDF writer needs (`brew install pango`)
   - **LaTeX** (BasicTeX is enough), which typesets resumes in the classic LaTeX style (`brew install --cask basictex`). Without it, resumes use a plainer HTML-based layout.
 - Disk: a few hundred MB for Python packages, plus the local model you choose (about 0.8 GB to 17 GB)
+
+### Before you install (a new Mac)
+
+A Mac that has never been used for programming is missing the tools `install.sh` relies on. Install these first, in this order:
+
+1. **Apple's Command Line Tools** (not the full Xcode). They provide `git` and the compilers Homebrew needs:
+
+   ```bash
+   xcode-select --install
+   ```
+
+2. **Homebrew**, which `install.sh` uses to offer Ollama, Pango and LaTeX:
+
+   ```bash
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   ```
+
+   On Apple Silicon, run the two `eval` lines its installer prints at the end, or `brew` will not be found.
+
+3. **Python 3.11 or newer.** The `python3` that comes with the Command Line Tools is 3.9, which is too old:
+
+   ```bash
+   brew install python@3.12
+   ```
+
+**Without Homebrew:** install Python from <https://www.python.org/downloads/>, Ollama from <https://ollama.com/download>, and BasicTeX from <https://tug.org/mactex/morepackages.html>, and download this repository as a ZIP instead of using `git clone`. `install.sh` finds all of these. BasicTeX on its own is enough for Apply to write PDFs.
+
+**Why this matters:** on a fresh Mac, `/usr/bin/python3` is only a placeholder that opens Apple's "install developer tools" dialog. `install.sh` then reports that Python was not found.
 
 ## Installation
 
@@ -171,13 +199,24 @@ Every saved change rescores all stored jobs and reports what moved. **Search aga
 
 ### People
 
-- **Search people** works through your target companies a few at a time. It gives each person a confidence level (high when two separate pages agree), lists every source link and the date their page was fetched, and shows any contact details that appear on their pages word for word.
+- **Search people** works through your target companies a few at a time. It picks people by your **preferred job titles**, not by job openings:
+  - On a company team page, anyone whose title is close to any of your titles is kept.
+  - When a company has no usable team page, it falls back to GitHub's people search. That search uses only your **first two** titles, so put the role you most want to meet people in near the top of the list.
+
+  It gives each person a confidence level (high when two separate pages agree), lists every source link and the date their page was fetched, and shows any contact details that appear on their pages word for word. A title taken from the search rather than from the person's own profile is marked "title not confirmed".
 - Every person has **Edit details**, notes, and an editable message box with **Draft a message with the LLM** and **Copy message**. Fields you edit are never overwritten by later searches.
-- **Find a friend** uses only GitHub's public people search: no model, no web search. It groups people into *Has the job you want*, *Looking for work* and *Works in another field*.
+- **Find a friend** looks for people with a background like yours, wherever they work:
+  - **Schools near you count too.** Universities and colleges within 40 miles of your preferred areas and your own school are looked up on OpenStreetMap. You can add more under `friends.nearby_schools` in `config/people.yaml`.
+  - **GitHub's people search**, by your title, schools, nearby schools, skills, field and areas (using GitHub's `location:` filter).
+  - **Web search**, with a Brave key, for GitHub profiles and personal sites. The model reads a personal site only if the page gives one person's name, and every line it returns is checked against the page.
+  - **A second page, as in Search people.** Each person's own website is read. When it names them, their experience and published contact details are added and their confidence rises from low to medium.
+  - People are grouped into *Has the job you want*, *Looking for work* and *Works in another field*. Living near your areas is noted, but never qualifies someone on its own.
 
 ## How jobs are scored
 
 Each opening gets five component scores from 0 to 1000. The total is their weighted average; the weights are equal by default and set in `config/scoring.yaml`.
+
+Embeddings are computed on the CPU, so each job's description is embedded only once. A page found by the web-search fallback is embedded to compare it with your example descriptions, and that same vector is stored with the job.
 
 | Component | How it works |
 | --- | --- |
@@ -218,7 +257,7 @@ Every tuning constant is in a YAML file in `config/`. Edit a file and restart th
 | `tailoring.yaml` | Relevance cut-offs, section order, page limit, PDF engine (`auto`, `latex`, `html`), edit-memory settings |
 | `sources.yaml` | Job sources, manual careers pages, fallback-search thresholds, news outlets and topics |
 | `aliases.yaml` | Other names for companies (Alphabet ↔ Google) |
-| `people.yaml` | People search limits, Find a friend settings, message word limit |
+| `people.yaml` | People search limits; Find a friend settings (nearby-school radius, schools to add by hand, search and site-reading limits); message word limit |
 | `labor.yaml` | BLS industries and series ids |
 
 Environment variables:
@@ -290,7 +329,7 @@ job-hunt-assistant/
 .venv/bin/pytest -q
 ```
 
-The suite has 335 tests. They make no network calls and use no live model. Every web source is tested against recorded responses in `tests/fixtures/`, and model calls are faked. Each test gets its own temporary data folder, so your real database is never touched. A few PDF tests are skipped when Pango is missing.
+The suite has 343 tests. They make no network calls and use no live model. Every web source is tested against recorded responses in `tests/fixtures/`, and model calls are faked. Each test gets its own temporary data folder, so your real database is never touched. A few PDF tests are skipped when Pango is missing.
 
 Tests include the check required by SPEC section 12: a resume bullet containing a fact that its source item doesn't have is rejected.
 

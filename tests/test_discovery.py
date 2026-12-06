@@ -254,6 +254,31 @@ def test_fallback_keeps_only_postings_that_still_show_the_job(web):
     assert not any("linkedin" in u for u in web.calls)
 
 
+def test_a_web_search_hit_is_embedded_once(web, monkeypatch):
+    """The fallback embeds the page to compare it with the example descriptions;
+    storing the job reuses that vector instead of embedding the text again."""
+    from app import embeddings, jobs, specs
+    specs.add_example("Data Analyst at a software company in Austin, building dashboards")
+    live = "https://initech.test/jobs/42"
+    web.add(live, "<html><body><h1>Data Analyst</h1><p>Initech is hiring a Data Analyst "
+                  "in Austin to build dashboards.</p></body></html>")
+    s = FakeSearcher([{"title": "Data Analyst - Initech Careers", "url": live, "snippet": ""}])
+    embedded = []
+    real = embeddings.embed_long
+    monkeypatch.setattr(embeddings, "embed_long", lambda t: embedded.append(t) or real(t))
+    out = company.fallback("Initech", ["Data Analyst"], s, example_vecs=specs.example_vectors())
+    assert len(out) == 1 and out[0]["_embedding"] is not None and len(embedded) == 1
+    out[0]["description"] = "  " + out[0]["description"] + "\n"     # trimmed by ingest: same words
+    job_id, new = jobs.ingest(out[0], ctx=jobs.context())
+    assert new and len(embedded) == 1                                  # no second pass
+    row = jobs.get(job_id)
+    assert row["description"] == out[0]["description"].strip()
+    # Changed words mean a stale vector, so the text is embedded again.
+    jobs.ingest({**out[0], "description": out[0]["description"] + " Hybrid, 3 days a week."},
+                ctx=jobs.context())
+    assert len(embedded) == 2
+
+
 def test_careers_page_listings_drop_what_the_llm_invents(web):
     url = "https://initech.test/careers"
     web.add(url, '<html><body><a href="/jobs/1">Data Analyst</a> Austin'

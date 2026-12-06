@@ -29,13 +29,26 @@ not_personal_sites: [twitter.com, x.com, facebook.com, instagram.com, youtube.co
 draft:
   max_words: 130
 
-# "Find a friend": people whose background is like yours, found through
-# GitHub's own people search using your schools, skills and target titles.
-# It uses no LLM and no web search. Without a GitHub token GitHub allows about
-# 60 profile reads an hour, so keep max_profiles modest.
+# "Find a friend": people whose background is like yours, wherever they work.
+# GitHub's people search by your title, schools, skills, field and areas; with
+# a web search key, also web search for GitHub profiles and personal sites.
+# "Your school" includes universities and colleges near your preferred areas
+# and your own school (OpenStreetMap). Each person's own website is then read
+# as a second page. Without a GitHub token GitHub allows about 60 profile reads
+# an hour, so keep max_profiles modest.
 friends:
-  max_queries: 6
+  max_queries: 10
   results_per_query: 8
-  max_profiles: 30
+  max_profiles: 40
   search_gap_seconds: 6.5      # GitHub answers about ten searches a minute without a token
   min_title_similarity: 0.6    # a profile "has the job you want" at or above this
+  nearby_school_miles: 40      # schools (and profile locations) this close to an area or your school count
+  max_nearby_schools: 8        # 0 turns the map lookup off
+  # Schools to count as near you, added to the ones found on the map, which can
+  # miss some big ones. For example: [New York University, Fordham University]
+  nearby_schools: []
+  max_anchors: 4               # areas and schools that "near" is measured from
+  max_web_queries: 4           # web searches for profiles and personal sites (needs a search key)
+  max_web_lookups: 6           # web searches for one person's own website
+  max_site_reads: 6            # personal sites read; each is one LLM request
+  use_llm: true                # false: never read personal sites with the LLM

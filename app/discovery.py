@@ -260,7 +260,8 @@ def run_friends() -> None:
         if m:
             STATE["done"], STATE["total"] = int(m.group(1)) - 1, int(m.group(2))
         _step("friends", message)
-    STATE["people_new"] = friends.run(friend_step, _note)
+    searcher, _why = search.provider()
+    STATE["people_new"] = friends.run(friend_step, _note, searcher, _llm_or_none())
     STATE["done"] = STATE["total"]
 
 

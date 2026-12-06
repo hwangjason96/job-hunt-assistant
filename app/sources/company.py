@@ -270,6 +270,7 @@ def fallback(company: str, titles: list[str], searcher, judge=None, aliases=(),
                     continue
             if _title_similarity(found_title, title) < min_title:
                 continue
+            vec = None
             if len(example_vecs):
                 vec = embeddings.embed_long(text[:20000])
                 if max(cosine(vec, v) for v in example_vecs) < min_desc:
@@ -279,7 +280,10 @@ def fallback(company: str, titles: list[str], searcher, judge=None, aliases=(),
                         "location": info.get("location") or "",
                         "description": text[:20000], "url": r["url"],
                         "salary_min": info.get("salary_min"), "salary_max": info.get("salary_max"),
-                        "salary_is_estimated": False})
+                        "salary_is_estimated": False,
+                        # Already computed for the check above: jobs.ingest reuses
+                        # it instead of embedding the same text a second time.
+                        "_embedding": None if vec is None else {"text": text[:20000], "vector": vec}})
             break   # one confirmed posting per title is enough
     return out
 

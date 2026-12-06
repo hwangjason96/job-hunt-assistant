@@ -132,7 +132,7 @@ def test_queries_come_from_the_resume_and_are_safe_to_send(me):
     qs = friends.queries(me)
     assert qs[0] == ("Data Analyst", "Analyst")
     assert qs[1] == ('"University of Texas at Austin" Analyst', '"University of Texas at Austin"')
-    assert qs[2] == ('"open to work" Analyst', '"open to work"') and len(qs) <= 6
+    assert qs[2] == ('"open to work" Analyst', '"open to work"') and len(qs) <= 10
     assert ('"University of Texas at Austin" SQL', "") in qs          # "C" is too short to search for
     odd = dict(me, schools=['Evil" OR type:org'], skills=['a"b:c', "C++", "C#", "x" * 99], titles=['"quoted" title:'])
     for q, fallback in friends.queries(odd):
@@ -220,3 +220,148 @@ def test_the_button_endpoint_accepts_friends(client, monkeypatch):
     monkeypatch.setattr(discovery, "start", lambda **k: calls.append(k) or True)
     client.post("/api/discover", json={"what": "friends"})
     assert calls == [{"recheck": False, "what": "friends"}]
+
+
+# ---- Find a friend: schools near you, the web, and a second page -----------------------
+
+AUSTIN = (30.2672, -97.7431)
+NOMINATIM_UNIVERSITIES = [
+    {"name": "St. Edward's University", "type": "university", "lat": "30.2290", "lon": "-97.7540"},
+    {"name": "The University of Texas at Austin", "type": "university", "lat": "30.2849", "lon": "-97.7341"},
+    {"name": "Texas State University", "type": "university", "lat": "29.8884", "lon": "-97.9384", "importance": 0.6},
+    {"name": "Rice University", "type": "university", "lat": "29.7174", "lon": "-95.4018"},   # Houston: too far
+    {"name": "University Coffee", "type": "cafe", "lat": "30.28", "lon": "-97.74"},           # not a school
+]
+NOMINATIM_COLLEGES = [{"name": "Austin Community College", "type": "college", "lat": "30.2264", "lon": "-97.7553"}]
+
+
+@pytest.fixture
+def near_me(me, web):
+    """The user lives in Austin. OpenStreetMap knows a few schools around it."""
+    web.add("https://nominatim.openstreetmap.org/search?q=Austin", [{"lat": "30.2672", "lon": "-97.7431", "display_name": "Austin"}])
+    specs.save_preferences({"titles": ["Data Analyst"], "companies": ["Initech"], "areas": ["Austin, TX"], "income": 1})
+    web.add("https://nominatim.openstreetmap.org/search?q=university&format=jsonv2", NOMINATIM_UNIVERSITIES)
+    web.add("https://nominatim.openstreetmap.org/search?q=college&format=jsonv2", NOMINATIM_COLLEGES)
+    web.add("https://nominatim.openstreetmap.org/search?q=University+of+Texas",
+            [{"lat": "30.2849", "lon": "-97.7341", "display_name": "UT Austin"}])
+    return friends.profile_of_user()
+
+
+def test_schools_near_your_areas_are_found_best_known_then_nearest(near_me):
+    near_me["anchors"] = friends.anchors(near_me)
+    assert [a["label"] for a in near_me["anchors"]] == ["Austin, TX", "University of Texas at Austin"]
+    got = friends.nearby_schools(near_me, near_me["anchors"])
+    names = [n["name"] for n in got]
+    # Your own school, a cafe and a school 150 miles away are left out.
+    assert names == ["Texas State University", "St. Edward's University", "Austin Community College"]
+    assert got[1]["near"] in ("Austin, TX", "University of Texas at Austin") and got[1]["miles"] <= 5
+    assert friends.nearby_schools(near_me, []) == []
+
+
+def test_a_school_near_you_counts_like_your_own(near_me):
+    near_me["nearby"] = [{"name": "St. Edward's University", "near": "Austin, TX", "miles": 3}]
+    other = friends.assess(gh("e", "Eli Fox", "St. Edward's University '24. Baker."), near_me)
+    assert other["reasons"] == ["school near you: St. Edward's University (3 mi from Austin, TX)"]
+    same = friends.assess(gh("f", "Flo Gee", "The University of Texas at Austin alum, St. Edward's University too"), near_me)
+    assert same["reasons"] == ["same school: University of Texas at Austin"]     # your own school wins
+
+
+def test_queries_add_nearby_schools_and_your_areas(near_me):
+    near_me["nearby"] = [{"name": "St. Edward's University", "near": "Austin, TX", "miles": 3}]
+    qs = friends.queries(near_me)
+    assert qs[0] == ("Data Analyst", "Analyst")
+    assert ('"St. Edward\'s University" Analyst', '"St. Edward\'s University"') in qs
+    assert ('Analyst location:"Austin"', 'location:"Austin"') in qs
+    assert len(qs) <= 10 and len(set(qs)) == len(qs)
+    assert friends._place("NYC") == "New York City" and friends._school("The University of Texas at Austin") == "University of Texas at Austin"
+
+
+class SiteLLM:
+    """Reads a personal site found by web search, or one found for a GitHub friend."""
+    def __init__(self, site=None, profile=None):
+        self.site, self.profile, self.calls = site, profile, []
+
+    def complete(self, system, prompt, schema=None):
+        self.calls.append(system)
+        if "may be one person's own website" in system:
+            return self.site
+        return self.profile or {"summary": ""}
+
+
+class WebSearch:
+    def __init__(self, replies):
+        self.replies, self.queries = replies, []
+
+    def search(self, query, n=10):
+        self.queries.append(query)
+        for key, hits in self.replies.items():
+            if key in query:
+                return hits
+        return []
+
+
+def test_web_search_and_a_second_page_find_more_people(near_me, web):
+    web.add("https://api.github.com/search/users", {"items": []})               # GitHub's search finds nobody
+    web.add("https://api.github.com/users/gwen", gh("gwen", "Gwen Hale", "Data analyst at Hooli", "Hooli",
+                                                    location="Round Rock, TX"))
+    web.add("https://nominatim.openstreetmap.org/search?q=Round+Rock", [{"lat": "30.5083", "lon": "-97.6789", "display_name": "Round Rock"}])
+    web.add("https://gwenhale.test", "<html><body><h1>Gwen Hale</h1><p>Data analyst at Hooli. "
+            "Previously analyst at Initrode.</p><a href='mailto:gwen@gwenhale.test'>gwen@gwenhale.test</a></body></html>")
+    web.add("https://ivo.test", "<html><body><h1>Ivo Park</h1><p>Data Analyst. Austin Community College. "
+            "I build Tableau dashboards.</p><a href='https://github.com/ivopark'>GitHub</a></body></html>")
+    web.add("https://api.github.com/users/ivopark", gh("ivopark", "Ivo Park", "dashboards"))
+    web.add("https://jobs-list.test", "<html><body>50 Data Analyst jobs in Austin</body></html>")
+    searcher = WebSearch({
+        '"Data Analyst" "University of Texas at Austin" github': [
+            {"url": "https://github.com/gwen", "title": "gwen"},
+            {"url": "https://github.com/orgs/foo", "title": "an org"}],            # not a person
+        '"Data Analyst" "Austin" portfolio': [
+            {"url": "https://ivo.test", "title": "Ivo Park"},
+            {"url": "https://jobs-list.test", "title": "50 jobs"}],
+        '"Gwen Hale"': [{"url": "https://gwenhale.test", "title": "Gwen Hale | Data analyst"}],
+    })
+    client = SiteLLM(site={"name": "Ivo Park", "headline": "Data Analyst", "schools": ["Austin Community College"],
+                           "location": "", "summary": "Ivo builds Tableau dashboards.",
+                           "experience": ["Data Analyst at NASA"]},                # not on the page: dropped
+                     profile={"summary": "Gwen is a data analyst at Hooli.", "experience": ["analyst at Initrode"]})
+    assert friends.run(searcher=searcher, llm_client=client) == 2
+    got = {p["name"]: p for p in people.list_people("new", "friend")}
+    gwen, ivo = got["Gwen Hale"], got["Ivo Park"]
+    # Gwen: found by web search on GitHub, then confirmed by her own website.
+    assert gwen["confidence"] == "medium" and gwen["category"] == "has_job"
+    assert gwen["contact"]["site"] == "https://gwenhale.test" and gwen["contact"]["email"] == "gwen@gwenhale.test"
+    assert "their own website names them" in gwen["details"]["confirmed"]
+    assert any(r.startswith("lives near") for r in gwen["details"]["confirmed"])
+    assert gwen["details"]["experience"] == ["analyst at Initrode"]
+    # Ivo: found through his own website; his GitHub profile has the same name.
+    assert ivo["confidence"] == "medium" and ivo["contact"]["github"] == "https://github.com/ivopark"
+    assert any(r.startswith("school near you: Austin Community College") for r in ivo["details"]["confirmed"])
+    assert ivo["details"]["experience"] == []                                     # the invented line is gone
+    assert ivo["source_urls"][0] == "https://ivo.test"
+
+
+def test_a_site_that_does_not_name_the_person_is_ignored(near_me, web):
+    web.add("https://api.github.com/search/users", {"items": []})
+    web.add("https://ghost.test", "<html><body>Data Analyst. Austin Community College.</body></html>")
+    searcher = WebSearch({"portfolio": [{"url": "https://ghost.test", "title": "Portfolio"}]})
+    client = SiteLLM(site={"name": "Made Up Person", "headline": "Data Analyst"})
+    assert friends.run(searcher=searcher, llm_client=client) == 0
+    assert people.list_people("new", "friend") == []
+
+
+def test_without_the_llm_a_second_page_still_confirms_the_name(near_me, web):
+    web.add("https://api.github.com/search/users", {"items": [{"login": "gwen"}]})
+    web.add("https://api.github.com/users/gwen", gh("gwen", "Gwen Hale", "Data analyst", blog="gwenhale.test"))
+    web.add("https://gwenhale.test", "<html><body>Gwen Hale, data analyst. gwen@gwenhale.test</body></html>")
+    assert friends.run() == 1
+    p = people.list_people("new", "friend")[0]
+    assert p["confidence"] == "medium" and p["contact"]["email"] == "gwen@gwenhale.test"
+
+
+def test_schools_named_in_the_config_count_as_near(near_me, monkeypatch):
+    monkeypatch.setattr(friends, "_cfg", lambda: {"nearby_schools": ["Huston-Tillotson University", " ", 5]})
+    got = friends.nearby_schools(near_me, friends.anchors(near_me))
+    assert got[0] == {"name": "Huston-Tillotson University", "near": "", "miles": None}
+    near_me["nearby"] = got
+    r = friends.assess(gh("h", "Hal Ito", "Huston-Tillotson University grad"), near_me)
+    assert r["reasons"] == ["school near you: Huston-Tillotson University"]

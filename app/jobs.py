@@ -263,6 +263,20 @@ def recheck() -> dict:
             "no_longer_qualify": lost, "skills_now_met": sorted(met, key=str.lower)}
 
 
+def _vector(job: dict, desc: str):
+    """The description's embedding. A source that already embedded some text
+    (web-search hits are embedded to compare them with the example
+    descriptions) passes {"text", "vector"} as _embedding. The vector is reused
+    only when that text has the same words as desc: embed_long reads only the
+    words, so whitespace that _text() trimmed makes no difference, while any
+    other change means a stale vector. Anything else is embedded here."""
+    pre = job.get("_embedding")
+    if isinstance(pre, dict) and isinstance(pre.get("text"), str) and pre.get("vector") is not None \
+            and pre["text"].replace("\x00", " ").split() == desc.split():
+        return pre["vector"]
+    return embeddings.embed_long(desc)
+
+
 def ingest(job: dict, source: str | None = None, ctx: dict | None = None) -> tuple[int | None, bool]:
     """Store a job found by any source and score it. Returns (id, is_new).
 
@@ -288,7 +302,7 @@ def ingest(job: dict, source: str | None = None, ctx: dict | None = None) -> tup
         changes = {}
         if len(desc) > len(old["description"] or ""):
             changes["description"] = desc
-            changes["embedding"] = embeddings.to_blob(embeddings.embed_long(desc))
+            changes["embedding"] = embeddings.to_blob(_vector(job, desc))
         if url and (not old["url"] or
                     SOURCE_RANK.get(source, 0) > SOURCE_RANK.get(old["source"], 0)):
             changes["url"], changes["source"] = url, source
@@ -313,7 +327,7 @@ def ingest(job: dict, source: str | None = None, ctx: dict | None = None) -> tup
         "salary_min": smin, "salary_max": smax,
         "salary_is_estimated": int(bool(job.get("salary_is_estimated"))),
         "description": desc, "url": url,
-        "embedding": embeddings.to_blob(embeddings.embed_long(desc)) if desc else None,
+        "embedding": embeddings.to_blob(_vector(job, desc)) if desc else None,
     }
     with db.connect() as con:
         if old:   # a manual paste of something already stored: the user's text replaces it
